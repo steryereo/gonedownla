@@ -5,29 +5,27 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "seed": "node -r dotenv/config ./src/lib/db/seed.js",
     "start": "next start",
     "lint": "eslint ."
   },
   "dependencies": {
-    "@netlify/functions": "^5.1.1",
+    "@netlify/functions": "^5.3.0",
     "date-fns": "^2.30.0",
-    "date-fns-tz": "^2.0.0",
+    "date-fns-tz": "^2.0.1",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
-    "postgres": "^3.4.7",
+    "postgres": "^3.4.10",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "dotenv": "^16.3.1",
-    "drizzle-kit": "^0.31.8",
-    "eslint": "^9",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
-    "typescript": "^5"
+    "typescript": "^5.9.3"
   },
   "pnpm": {
     "overrides": {
