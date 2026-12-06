@@ -42,7 +42,9 @@ export default function BehindTheScenesInfo({
               {statuses.map(({ id, status, created_at }) => (
                 <li key={id}>
                   <strong>{status}</strong>
-                  {created_at ? ` ${new Date(created_at).toLocaleString()}` : ""}
+                  {created_at
+                    ? ` ${new Date(created_at).toLocaleString()}`
+                    : ""}
                 </li>
               ))}
             </ul>

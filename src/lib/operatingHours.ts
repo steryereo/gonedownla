@@ -25,7 +25,7 @@ function parseClockTime(value: string | undefined, day: Date): Date | null {
 
 export function isWithinOperatingHours(
   now: Date,
-  status: Pick<LiftStatus, "Hours" | "StatusEnglish">
+  status: Pick<LiftStatus, "Hours" | "StatusEnglish">,
 ): boolean {
   if (status.StatusEnglish === "closed_for_season") return false;
 
@@ -37,7 +37,10 @@ export function isWithinOperatingHours(
   let close = parseClockTime(hours?.Close, nowLocal);
 
   if (!open || !close || close <= open) {
-    console.warn("Unusable operating hours from feed, using default", { day, hours });
+    console.warn("Unusable operating hours from feed, using default", {
+      day,
+      hours,
+    });
     open = parseClockTime(DEFAULT_OPEN, nowLocal)!;
     close = parseClockTime(DEFAULT_CLOSE, nowLocal)!;
   }

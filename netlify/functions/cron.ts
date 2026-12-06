@@ -1,7 +1,7 @@
 import { schedule } from "@netlify/functions";
 
 const cronSecret = process.env.CRON_SECRET;
-const cronUrl = `${process.env.URL}/api/cron`
+const cronUrl = `${process.env.URL}/api/cron`;
 
 const handler = schedule("*/5 * * * *", async () => {
   try {
@@ -25,7 +25,6 @@ const handler = schedule("*/5 * * * *", async () => {
         body: JSON.stringify({ success: false, error: data }),
       };
     }
-
   } catch (error) {
     return {
       statusCode: 500,
@@ -35,4 +34,3 @@ const handler = schedule("*/5 * * * *", async () => {
 });
 
 export { handler };
-

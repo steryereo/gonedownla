@@ -27,7 +27,7 @@ export async function GET(req: Request) {
 
     const insertedStatus = await insertStatus(
       status.StatusEnglish,
-      within_hours
+      within_hours,
     );
 
     revalidatePath("/");
