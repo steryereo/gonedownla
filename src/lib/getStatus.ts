@@ -20,7 +20,7 @@ export interface LiftStatus {
   MountainAreaName: string;
   StatusId: number;
   // Status is sentence case
-  Status: String;
+  Status: string;
   // StatusEnglish is snake_case
   StatusEnglish: string;
   FirstTracks: string;
