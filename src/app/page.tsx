@@ -17,7 +17,14 @@ export default async function Home() {
   return (
     <main className={styles.main}>
       <h2>
-        {currentStatus ? <>The Base to Base is currently <span>✨{currentStatus.Status}✨</span></> : "error getting current status"}
+        {currentStatus ? (
+          <>
+            The Base to Base is currently{" "}
+            <span>✨{currentStatus.Status}✨</span>
+          </>
+        ) : (
+          "error getting current status"
+        )}
       </h2>
       <h2>{`${percentUptime}% Uptime`}</h2>
       <BehindTheScenesInfo

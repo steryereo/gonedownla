@@ -68,22 +68,21 @@ export async function getStatus() {
 
   if (!response.ok) {
     throw new Error(
-      `Failed to fetch status: ${response.status} ${response.statusText}`
+      `Failed to fetch status: ${response.status} ${response.statusText}`,
     );
   }
-  
+
   const data: ResponseData = await response.json();
 
-  
   const area = data.MountainAreas.find(
-    (mountainArea: MountainArea) => mountainArea.Id === MOUNTAIN_AREA_ID
+    (mountainArea: MountainArea) => mountainArea.Id === MOUNTAIN_AREA_ID,
   );
   console.log("area", area);
 
   if (!area) throw new Error("mountain area not found");
 
   const baseToBaseStatus = area.Lifts.find(
-    (liftStatus: LiftStatus) => liftStatus.Id === BASE_TO_BASE_ID
+    (liftStatus: LiftStatus) => liftStatus.Id === BASE_TO_BASE_ID,
   );
 
   return baseToBaseStatus;
