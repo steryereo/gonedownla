@@ -30,7 +30,8 @@ const withinHours = and(
 );
 const isOpen = and(withinHours, inArray(statuses.status, OPEN_STATUSES));
 
-export async function getUptimeStats(): Promise<UptimeStats> {
+// Pass `since` to only count polls from that moment on
+export async function getUptimeStats(since?: Date): Promise<UptimeStats> {
   const [result] = await db
     .select({
       count: count(),
@@ -38,7 +39,8 @@ export async function getUptimeStats(): Promise<UptimeStats> {
       openCount: sql<number>`count(*) filter (where ${isOpen})`.mapWith(Number),
       firstStatusDate: min(statuses.created_at),
     })
-    .from(statuses);
+    .from(statuses)
+    .where(since ? gte(statuses.created_at, since) : undefined);
 
   return {
     count: result?.count ?? 0,

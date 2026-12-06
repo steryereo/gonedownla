@@ -2,7 +2,7 @@ import styles from "./page.module.css";
 import { getStatusSafe } from "@/lib/getStatus";
 import { getPlannedHours, isWithinOperatingHours } from "@/lib/operatingHours";
 import { prettyStatus, statusKind, type StatusKind } from "@/lib/statusKinds";
-import { formatTahoe, percent } from "@/lib/tahoeTime";
+import { formatTahoe, percent, seasonStart } from "@/lib/tahoeTime";
 import {
   getDailyUptime,
   getRecentStatuses,
@@ -53,9 +53,11 @@ const HEADLINES: Record<StatusKind, string> = {
 
 export default async function Home() {
   const now = new Date();
-  const [current, [stats], [recent], [today], [daily, historyOk]] = await Promise.all([
+  const season = seasonStart(now);
+  const [current, [stats], [seasonStats], [recent], [today], [daily, historyOk]] = await Promise.all([
     getStatusSafe(),
     safe(getUptimeStats(), EMPTY_STATS),
+    safe(getUptimeStats(season), EMPTY_STATS),
     safe(getRecentStatuses(), [] as SelectStatus[]),
     safe(getTodayStatuses(), [] as SelectStatus[]),
     safe(getDailyUptime(30), [] as DailyUptime[]),
@@ -76,11 +78,6 @@ export default async function Home() {
   const actualAsOf = lift ? now : lastPoll?.created_at ?? null;
   const v = actualRaw ? verdict(plannedNow, kind) : { text: "Live status unavailable", tone: "neutral" as Tone };
 
-  const last7 = daily.slice(-7);
-  const last7Pct = percent(
-    last7.reduce((n, d) => n + d.openCount, 0),
-    last7.reduce((n, d) => n + d.withinHoursCount, 0)
-  );
   const todayKey = formatTahoe(now, "yyyy-MM-dd");
 
   const todayRow = daily.find((d) => d.day === todayKey);
@@ -132,7 +129,8 @@ export default async function Home() {
 
         <StatTiles
           allTime={percent(stats.openCount, stats.withinHoursCount)}
-          last7={last7Pct}
+          season={percent(seasonStats.openCount, seasonStats.withinHoursCount)}
+          seasonLabel={`Since ${formatTahoe(season, "MMM d, yyyy")}`}
           today={todayRow ? percent(todayRow.openCount, todayRow.withinHoursCount) : null}
           count={stats.count}
           since={stats.firstStatusDate}

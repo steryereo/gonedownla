@@ -25,3 +25,13 @@ export function percent(numerator: number, denominator: number): number | null {
   if (!denominator) return null;
   return Math.round((numerator / denominator) * 100);
 }
+
+// Season = Nov 1 onward (a rough stand-in for opening day). Outside Nov–Jun
+// this returns the start of the season that just ended.
+export function seasonStart(now: Date): Date {
+  const year = Number(formatTahoe(now, "yyyy"));
+  const month = Number(formatTahoe(now, "M"));
+  const startYear = month >= 11 ? year : year - 1;
+  // Midnight Nov 1 is always still daylight time (UTC-7) in Tahoe
+  return new Date(`${startYear}-11-01T00:00:00-07:00`);
+}
