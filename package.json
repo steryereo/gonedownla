@@ -13,26 +13,26 @@
     "@netlify/functions": "^5.1.1",
     "date-fns": "^2.30.0",
     "date-fns-tz": "^2.0.0",
-    "drizzle-orm": "^0.45.1",
-    "next": "16.0.10",
+    "drizzle-orm": "^0.45.4",
+    "next": "16.4.6",
     "postgres": "^3.4.7",
-    "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "dotenv": "^16.3.1",
     "drizzle-kit": "^0.31.8",
     "eslint": "^9",
-    "eslint-config-next": "16.0.10",
+    "eslint-config-next": "16.4.6",
     "typescript": "^5"
   },
   "pnpm": {
     "overrides": {
-      "@types/react": "19.2.7",
-      "@types/react-dom": "19.2.3"
+      "@types/react": "19.3.3",
+      "@types/react-dom": "19.3.0"
     },
     "ignoredBuiltDependencies": [
       "esbuild"
