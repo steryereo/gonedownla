@@ -36,7 +36,7 @@ export interface PlannedHours {
 // The lift's planned hours for the Tahoe calendar day containing `now`
 export function getPlannedHours(
   now: Date,
-  status?: Pick<LiftStatus, "Hours" | "StatusEnglish"> | null
+  status?: Pick<LiftStatus, "Hours" | "StatusEnglish"> | null,
 ): PlannedHours {
   const nowLocal = getTimeInTahoe(now);
   const day = format(nowLocal, "EEEE") as Day;
@@ -47,22 +47,35 @@ export function getPlannedHours(
   const close = parseClockTime(hours?.Close, nowLocal);
 
   if (!open || !close || close <= open) {
-    return { open: DEFAULT_OPEN, close: DEFAULT_CLOSE, fromFeed: false, closedForSeason };
+    return {
+      open: DEFAULT_OPEN,
+      close: DEFAULT_CLOSE,
+      fromFeed: false,
+      closedForSeason,
+    };
   }
 
-  return { open: hours!.Open.trim(), close: hours!.Close.trim(), fromFeed: true, closedForSeason };
+  return {
+    open: hours!.Open.trim(),
+    close: hours!.Close.trim(),
+    fromFeed: true,
+    closedForSeason,
+  };
 }
 
 export function isWithinOperatingHours(
   now: Date,
-  status: Pick<LiftStatus, "Hours" | "StatusEnglish">
+  status: Pick<LiftStatus, "Hours" | "StatusEnglish">,
 ): boolean {
   const planned = getPlannedHours(now, status);
   if (planned.closedForSeason) return false;
 
   if (!planned.fromFeed) {
     const day = format(getTimeInTahoe(now), "EEEE") as Day;
-    console.warn("Unusable operating hours from feed, using default", { day, hours: status.Hours?.[day] });
+    console.warn("Unusable operating hours from feed, using default", {
+      day,
+      hours: status.Hours?.[day],
+    });
   }
 
   const nowLocal = getTimeInTahoe(now);

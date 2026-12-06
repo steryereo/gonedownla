@@ -2,7 +2,11 @@ import styles from "../app/page.module.css";
 import { formatTahoe } from "@/lib/tahoeTime";
 
 function Pct({ value }: { value: number | null }) {
-  return value === null ? <span className={styles.tileEmpty}>—</span> : <>{value}%</>;
+  return value === null ? (
+    <span className={styles.tileEmpty}>—</span>
+  ) : (
+    <>{value}%</>
+  );
 }
 
 export default function StatTiles({

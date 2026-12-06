@@ -1,5 +1,10 @@
 // The feed switched from sentence case to snake_case in Nov 2024
-export const OPEN_STATUSES = ["Open", "No Offload at KT-22", "open", "no_offload_at_kt22"];
+export const OPEN_STATUSES = [
+  "Open",
+  "No Offload at KT-22",
+  "open",
+  "no_offload_at_kt22",
+];
 
 export type StatusKind = "open" | "hold" | "closed" | "scheduled";
 

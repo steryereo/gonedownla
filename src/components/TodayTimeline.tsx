@@ -51,7 +51,8 @@ export default function TodayTimeline({
   const start = Math.min(7 * 60, open ?? Infinity);
   const end = Math.max(18 * 60, close ?? -Infinity);
   const span = end - start;
-  const pos = (min: number) => `${((Math.min(Math.max(min, start), end) - start) / span) * 100}%`;
+  const pos = (min: number) =>
+    `${((Math.min(Math.max(min, start), end) - start) / span) * 100}%`;
   const width = (a: number, b: number) =>
     `${((Math.min(b, end) - Math.max(a, start)) / span) * 100}%`;
 
@@ -61,12 +62,21 @@ export default function TodayTimeline({
     if (!poll.created_at) return;
     const t = tahoeMinutes(poll.created_at);
     const next = polls[i + 1]?.created_at;
-    const tEnd = next ? Math.min(tahoeMinutes(next), t + POLL_MINUTES * 3) : Math.min(t + POLL_MINUTES, nowMin);
+    const tEnd = next
+      ? Math.min(tahoeMinutes(next), t + POLL_MINUTES * 3)
+      : Math.min(t + POLL_MINUTES, nowMin);
     if (tEnd <= start || t >= end) return;
     const kind = statusKind(poll.status);
     const last = runs[runs.length - 1];
-    if (last && last.kind === kind && Math.abs(last.end - t) < 1) last.end = tEnd;
-    else runs.push({ kind, label: prettyStatus(poll.status), start: t, end: tEnd });
+    if (last && last.kind === kind && Math.abs(last.end - t) < 1)
+      last.end = tEnd;
+    else
+      runs.push({
+        kind,
+        label: prettyStatus(poll.status),
+        start: t,
+        end: tEnd,
+      });
   });
 
   // Summary: how much of the planned window so far was actually open
@@ -76,7 +86,10 @@ export default function TodayTimeline({
     plannedSoFar = Math.max(0, Math.min(nowMin, close) - open);
     for (const r of runs) {
       if (r.kind !== "open") continue;
-      openInPlanned += Math.max(0, Math.min(r.end, close, nowMin) - Math.max(r.start, open));
+      openInPlanned += Math.max(
+        0,
+        Math.min(r.end, close, nowMin) - Math.max(r.start, open),
+      );
     }
   }
 
@@ -94,7 +107,7 @@ export default function TodayTimeline({
             ? `Planned to open at ${plannedOpen}.`
             : runs.length === 0
               ? "No checks recorded today."
-            : `Open ${fmtDuration(openInPlanned)} of ${fmtDuration(plannedSoFar)} planned${close !== null && nowMin < close ? " so far" : ""}.`}
+              : `Open ${fmtDuration(openInPlanned)} of ${fmtDuration(plannedSoFar)} planned${close !== null && nowMin < close ? " so far" : ""}.`}
       </p>
 
       <div className={styles.timeline}>
@@ -131,11 +144,19 @@ export default function TodayTimeline({
             {runs.length > 0 && open !== null && close !== null && (
               <>
                 {/* Fade the parts of the day outside planned hours */}
-                <div className={styles.offHours} style={{ left: 0, width: pos(open) }} />
-                <div className={styles.offHours} style={{ left: pos(close), right: 0 }} />
+                <div
+                  className={styles.offHours}
+                  style={{ left: 0, width: pos(open) }}
+                />
+                <div
+                  className={styles.offHours}
+                  style={{ left: pos(close), right: 0 }}
+                />
               </>
             )}
-            {runs.length === 0 && <span className={styles.timelineEmpty}>No checks yet today</span>}
+            {runs.length === 0 && (
+              <span className={styles.timelineEmpty}>No checks yet today</span>
+            )}
           </div>
         </div>
 
@@ -148,7 +169,12 @@ export default function TodayTimeline({
         </div>
 
         {nowMin > start && nowMin < end && (
-          <div className={styles.nowLine} style={{ left: `calc(var(--label-w) + (100% - var(--label-w)) * ${(nowMin - start) / span})` }}>
+          <div
+            className={styles.nowLine}
+            style={{
+              left: `calc(var(--label-w) + (100% - var(--label-w)) * ${(nowMin - start) / span})`,
+            }}
+          >
             <span>Now</span>
           </div>
         )}
@@ -160,7 +186,10 @@ export default function TodayTimeline({
             .filter((k) => kindsShown.includes(k))
             .map((k) => (
               <li key={k}>
-                <span className={`${styles.legendSwatch} ${styles[`bg_${k}`]}`} aria-hidden="true" />
+                <span
+                  className={`${styles.legendSwatch} ${styles[`bg_${k}`]}`}
+                  aria-hidden="true"
+                />
                 {KIND_LABEL[k]}
               </li>
             ))}

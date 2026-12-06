@@ -99,10 +99,18 @@
   text-transform: uppercase;
 }
 
-.kind_open { color: var(--status-open); }
-.kind_hold { color: #d99600; }
-.kind_closed { color: var(--status-closed); }
-.kind_scheduled { color: var(--text); }
+.kind_open {
+  color: var(--status-open);
+}
+.kind_hold {
+  color: #d99600;
+}
+.kind_closed {
+  color: var(--status-closed);
+}
+.kind_scheduled {
+  color: var(--text);
+}
 
 .verdict {
   display: flex;
@@ -114,10 +122,18 @@
   text-transform: uppercase;
 }
 
-.tone_good { background: var(--status-open); }
-.tone_warning { background: var(--status-hold); }
-.tone_critical { background: var(--status-closed); }
-.tone_neutral { background: var(--status-scheduled); }
+.tone_good {
+  background: var(--status-open);
+}
+.tone_warning {
+  background: var(--status-hold);
+}
+.tone_critical {
+  background: var(--status-closed);
+}
+.tone_neutral {
+  background: var(--status-scheduled);
+}
 
 .updated {
   margin: 1rem 0 0;
@@ -250,10 +266,18 @@
   border-radius: 50%;
 }
 
-.bg_open { background: var(--status-open); }
-.bg_hold { background: var(--status-hold); }
-.bg_closed { background: var(--status-closed); }
-.bg_scheduled { background: var(--status-scheduled); }
+.bg_open {
+  background: var(--status-open);
+}
+.bg_hold {
+  background: var(--status-hold);
+}
+.bg_closed {
+  background: var(--status-closed);
+}
+.bg_scheduled {
+  background: var(--status-scheduled);
+}
 
 /* ---------- Today timeline ---------- */
 .timelineSummary {
@@ -313,7 +337,9 @@
   box-shadow: inset -2px 0 0 var(--panel);
 }
 
-.actualRun:first-child { border-radius: 6px 0 0 6px; }
+.actualRun:first-child {
+  border-radius: 6px 0 0 6px;
+}
 
 .offHours {
   position: absolute;
@@ -489,12 +515,30 @@
 
 /* ---------- Small screens ---------- */
 @media (max-width: 640px) {
-  .wordmark { font-size: 1.5rem; }
-  .facts { gap: 0.75rem 1.5rem; }
-  .panel { padding: 1.25rem 1rem; }
-  .tiles { grid-template-columns: 1fr; gap: 0.75rem; }
-  .chartAxis span { font-size: 0.62rem; }
-  .timeline { --label-w: 3.6rem; }
-  .timelineRowLabel { font-size: 0.65rem; letter-spacing: 0.04em; }
-  .plannedBand span { display: none; }
+  .wordmark {
+    font-size: 1.5rem;
+  }
+  .facts {
+    gap: 0.75rem 1.5rem;
+  }
+  .panel {
+    padding: 1.25rem 1rem;
+  }
+  .tiles {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .chartAxis span {
+    font-size: 0.62rem;
+  }
+  .timeline {
+    --label-w: 3.6rem;
+  }
+  .timelineRowLabel {
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+  }
+  .plannedBand span {
+    display: none;
+  }
 }

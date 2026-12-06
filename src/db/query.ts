@@ -1,4 +1,14 @@
-import { count, desc, eq, and, gte, inArray, min, notIlike, sql } from "drizzle-orm";
+import {
+  count,
+  desc,
+  eq,
+  and,
+  gte,
+  inArray,
+  min,
+  notIlike,
+  sql,
+} from "drizzle-orm";
 import { db } from "./index";
 import { statuses, type SelectStatus } from "./schema";
 import { OPEN_STATUSES } from "@/lib/statusKinds";
@@ -14,7 +24,6 @@ export async function getRecentStatuses(): Promise<SelectStatus[]> {
     .limit(10);
 }
 
-
 export interface UptimeStats {
   count: number;
   withinHoursCount: number;
@@ -26,7 +35,7 @@ export interface UptimeStats {
 // 8:45 poll most mornings, and Friday's later start), so it isn't downtime.
 const withinHours = and(
   eq(statuses.within_hours, true),
-  notIlike(statuses.status, "scheduled")
+  notIlike(statuses.status, "scheduled"),
 );
 const isOpen = and(withinHours, inArray(statuses.status, OPEN_STATUSES));
 
@@ -35,7 +44,8 @@ export async function getUptimeStats(since?: Date): Promise<UptimeStats> {
   const [result] = await db
     .select({
       count: count(),
-      withinHoursCount: sql<number>`count(*) filter (where ${withinHours})`.mapWith(Number),
+      withinHoursCount:
+        sql<number>`count(*) filter (where ${withinHours})`.mapWith(Number),
       openCount: sql<number>`count(*) filter (where ${isOpen})`.mapWith(Number),
       firstStatusDate: min(statuses.created_at),
     })
@@ -52,7 +62,7 @@ export async function getUptimeStats(since?: Date): Promise<UptimeStats> {
 
 export async function insertStatus(
   status: string,
-  within_hours: boolean
+  within_hours: boolean,
 ): Promise<SelectStatus> {
   const result = await db
     .insert(statuses)
@@ -61,10 +71,9 @@ export async function insertStatus(
       within_hours,
     })
     .returning();
-  
+
   return result[0];
 }
-
 
 export interface DailyUptime {
   /** Tahoe calendar date, YYYY-MM-DD */
@@ -80,15 +89,16 @@ export async function getDailyUptime(days = 30): Promise<DailyUptime[]> {
   const rows = await db
     .select({
       day: localDay,
-      withinHoursCount: sql<number>`count(*) filter (where ${withinHours})`.mapWith(Number),
+      withinHoursCount:
+        sql<number>`count(*) filter (where ${withinHours})`.mapWith(Number),
       openCount: sql<number>`count(*) filter (where ${isOpen})`.mapWith(Number),
     })
     .from(statuses)
     .where(
       gte(
         statuses.created_at,
-        sql`(date_trunc('day', now() at time zone ${TAHOE_TZ}) - make_interval(days => ${days - 1})) at time zone ${TAHOE_TZ}`
-      )
+        sql`(date_trunc('day', now() at time zone ${TAHOE_TZ}) - make_interval(days => ${days - 1})) at time zone ${TAHOE_TZ}`,
+      ),
     )
     .groupBy(localDay)
     .orderBy(localDay);
@@ -104,8 +114,8 @@ export async function getTodayStatuses(): Promise<SelectStatus[]> {
     .where(
       gte(
         statuses.created_at,
-        sql`date_trunc('day', now() at time zone ${TAHOE_TZ}) at time zone ${TAHOE_TZ}`
-      )
+        sql`date_trunc('day', now() at time zone ${TAHOE_TZ}) at time zone ${TAHOE_TZ}`,
+      ),
     )
     .orderBy(statuses.created_at);
 }
