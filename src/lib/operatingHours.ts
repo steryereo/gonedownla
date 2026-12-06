@@ -23,24 +23,51 @@ function parseClockTime(value: string | undefined, day: Date): Date | null {
   return isValid(time) ? time : null;
 }
 
+export interface PlannedHours {
+  /** e.g. "8:45 AM" */
+  open: string;
+  /** e.g. "4:00 PM" */
+  close: string;
+  /** false when the feed's hours were missing/unusable and defaults were used */
+  fromFeed: boolean;
+  closedForSeason: boolean;
+}
+
+// The lift's planned hours for the Tahoe calendar day containing `now`
+export function getPlannedHours(
+  now: Date,
+  status?: Pick<LiftStatus, "Hours" | "StatusEnglish"> | null
+): PlannedHours {
+  const nowLocal = getTimeInTahoe(now);
+  const day = format(nowLocal, "EEEE") as Day;
+  const hours = status?.Hours?.[day];
+  const closedForSeason = status?.StatusEnglish === "closed_for_season";
+
+  const open = parseClockTime(hours?.Open, nowLocal);
+  const close = parseClockTime(hours?.Close, nowLocal);
+
+  if (!open || !close || close <= open) {
+    return { open: DEFAULT_OPEN, close: DEFAULT_CLOSE, fromFeed: false, closedForSeason };
+  }
+
+  return { open: hours!.Open.trim(), close: hours!.Close.trim(), fromFeed: true, closedForSeason };
+}
+
 export function isWithinOperatingHours(
   now: Date,
   status: Pick<LiftStatus, "Hours" | "StatusEnglish">
 ): boolean {
-  if (status.StatusEnglish === "closed_for_season") return false;
+  const planned = getPlannedHours(now, status);
+  if (planned.closedForSeason) return false;
+
+  if (!planned.fromFeed) {
+    const day = format(getTimeInTahoe(now), "EEEE") as Day;
+    console.warn("Unusable operating hours from feed, using default", { day, hours: status.Hours?.[day] });
+  }
 
   const nowLocal = getTimeInTahoe(now);
-  const day = format(nowLocal, "EEEE") as Day;
-  const hours = status.Hours?.[day];
-
-  let open = parseClockTime(hours?.Open, nowLocal);
-  let close = parseClockTime(hours?.Close, nowLocal);
-
-  if (!open || !close || close <= open) {
-    console.warn("Unusable operating hours from feed, using default", { day, hours });
-    open = parseClockTime(DEFAULT_OPEN, nowLocal)!;
-    close = parseClockTime(DEFAULT_CLOSE, nowLocal)!;
-  }
+  const open = parseClockTime(planned.open, nowLocal)!;
+  const close = parseClockTime(planned.close, nowLocal)!;
 
   return isWithinInterval(nowLocal, { start: open, end: close });
 }
