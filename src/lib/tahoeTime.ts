@@ -1,9 +1,38 @@
+import { format } from "date-fns";
 import { formatInTimeZone } from "date-fns-tz";
 
 export const TAHOE_TZ = "America/Los_Angeles";
 
+const DAY_KEY = "yyyy-MM-dd"; // 2026-12-07
+const SHORT_DAY = "EEE, MMM d"; // Mon, Dec 7
+const MONTH_DAY = "MMM d"; // Dec 7
+const FULL_DATE = "MMM d, yyyy"; // Dec 7, 2026
+
 export function formatTahoe(date: Date | string, fmt: string) {
   return formatInTimeZone(new Date(date), TAHOE_TZ, fmt);
+}
+
+// Calendar days (a Date standing for a whole day, such as one built from a
+// day key). These format the date as is, with no time zone shift.
+export function formatDayKey(date: Date) {
+  return format(date, DAY_KEY);
+}
+
+export function formatShortDay(date: Date) {
+  return format(date, SHORT_DAY);
+}
+
+export function formatMonthDay(date: Date) {
+  return format(date, MONTH_DAY);
+}
+
+// Timestamps, shown as the date it was in Tahoe at that moment
+export function tahoeDayKey(date: Date | string) {
+  return formatTahoe(date, DAY_KEY);
+}
+
+export function formatTahoeFullDate(date: Date | string) {
+  return formatTahoe(date, FULL_DATE);
 }
 
 // Minutes since local midnight in Tahoe

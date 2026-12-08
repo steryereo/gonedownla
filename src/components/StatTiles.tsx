@@ -1,5 +1,5 @@
 import styles from "../app/page.module.css";
-import { formatTahoe } from "@/lib/tahoeTime";
+import { formatTahoeFullDate } from "@/lib/tahoeTime";
 
 function Pct({ value }: { value: number | null }) {
   return value === null ? (
@@ -47,7 +47,7 @@ export default function StatTiles({
         </p>
         <p className={styles.tileNote}>
           {since
-            ? `Since ${formatTahoe(since, "MMM d, yyyy")} · ${count.toLocaleString("en-US")} checks`
+            ? `Since ${formatTahoeFullDate(since)} · ${count.toLocaleString("en-US")} checks`
             : "No checks yet"}
         </p>
       </div>

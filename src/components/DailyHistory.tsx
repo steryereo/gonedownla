@@ -1,8 +1,37 @@
-import { addDays, format, parseISO } from "date-fns";
+import { addDays, parseISO } from "date-fns";
 
 import styles from "../app/page.module.css";
 import type { DailyUptime } from "@/db/query";
-import { percent } from "@/lib/tahoeTime";
+import {
+  formatDayKey,
+  formatMonthDay,
+  formatShortDay,
+  percent,
+} from "@/lib/tahoeTime";
+
+// Label the axis once a week, counting back from today so today's week lines up
+const AXIS_LABEL_EVERY_DAYS = 7;
+
+interface Slot {
+  key: string;
+  date: Date;
+  daysAgo: number;
+  pct: number | null;
+  row: DailyUptime | undefined;
+}
+
+function barTip(slot: Slot) {
+  const day = formatShortDay(slot.date);
+  if (slot.pct === null) return `${day}: no planned-hours data`;
+  return `${day}: ${slot.pct}% open`;
+}
+
+function axisLabel(slot: Slot) {
+  if (slot.daysAgo === 0) return "Today";
+  if (slot.daysAgo % AXIS_LABEL_EVERY_DAYS === 0)
+    return formatMonthDay(slot.date);
+  return "";
+}
 
 export default function DailyHistory({
   days,
@@ -17,12 +46,13 @@ export default function DailyHistory({
   const today = parseISO(todayKey);
 
   // One slot per calendar day, oldest first, including days without data
-  const slots = Array.from({ length: span }, (_, i) => {
-    const date = addDays(today, i - (span - 1));
-    const key = format(date, "yyyy-MM-dd");
+  const slots: Slot[] = Array.from({ length: span }, (_, i) => {
+    const daysAgo = span - 1 - i;
+    const date = addDays(today, -daysAgo);
+    const key = formatDayKey(date);
     const row = byDay.get(key);
     const pct = row ? percent(row.openCount, row.withinHoursCount) : null;
-    return { key, date, pct, row };
+    return { key, date, daysAgo, pct, row };
   });
 
   const withData = slots.filter((s) => s.pct !== null);
@@ -58,11 +88,7 @@ export default function DailyHistory({
               key={s.key}
               className={styles.chartSlot}
               tabIndex={0}
-              data-tip={
-                s.pct === null
-                  ? `${format(s.date, "EEE, MMM d")}: no planned-hours data`
-                  : `${format(s.date, "EEE, MMM d")}: ${s.pct}% open`
-              }
+              data-tip={barTip(s)}
             >
               {s.pct === null ? (
                 <div className={styles.chartNoData} />
@@ -77,14 +103,8 @@ export default function DailyHistory({
         </div>
       </div>
       <div className={styles.chartAxis} aria-hidden="true">
-        {slots.map((s, i) => (
-          <span key={s.key}>
-            {i === slots.length - 1
-              ? "Today"
-              : (span - 1 - i) % 7 === 0
-                ? format(s.date, "MMM d")
-                : ""}
-          </span>
+        {slots.map((s) => (
+          <span key={s.key}>{axisLabel(s)}</span>
         ))}
       </div>
 
@@ -104,7 +124,7 @@ export default function DailyHistory({
               .reverse()
               .map((s) => (
                 <tr key={s.key}>
-                  <td>{format(s.date, "EEE, MMM d")}</td>
+                  <td>{formatShortDay(s.date)}</td>
                   <td>{s.pct}%</td>
                   <td>
                     {s.row!.openCount} / {s.row!.withinHoursCount}

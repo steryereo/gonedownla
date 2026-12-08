@@ -2,7 +2,13 @@ import styles from "./page.module.css";
 import { getStatusSafe } from "@/lib/getStatus";
 import { getPlannedHours, isWithinOperatingHours } from "@/lib/operatingHours";
 import { prettyStatus, statusKind, type StatusKind } from "@/lib/statusKinds";
-import { formatTahoe, percent, seasonStart } from "@/lib/tahoeTime";
+import {
+  formatTahoe,
+  formatTahoeFullDate,
+  percent,
+  seasonStart,
+  tahoeDayKey,
+} from "@/lib/tahoeTime";
 import {
   getDailyUptime,
   getRecentStatuses,
@@ -105,7 +111,7 @@ export default async function Home() {
     ? verdict(plannedNow, kind)
     : { text: "Live status unavailable", tone: "neutral" as Tone };
 
-  const todayKey = formatTahoe(now, "yyyy-MM-dd");
+  const todayKey = tahoeDayKey(now);
 
   const todayRow = daily.find((d) => d.day === todayKey);
 
@@ -160,7 +166,7 @@ export default async function Home() {
         <StatTiles
           allTime={percent(stats.openCount, stats.withinHoursCount)}
           season={percent(seasonStats.openCount, seasonStats.withinHoursCount)}
-          seasonLabel={`Since ${formatTahoe(season, "MMM d, yyyy")}`}
+          seasonLabel={`Since ${formatTahoeFullDate(season)}`}
           today={
             todayRow
               ? percent(todayRow.openCount, todayRow.withinHoursCount)

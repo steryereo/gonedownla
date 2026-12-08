@@ -5,6 +5,11 @@ import { clockToMinutes, tahoeMinutes } from "@/lib/tahoeTime";
 
 const POLL_MINUTES = 5;
 
+// The timeline shows at least 7 AM to 6 PM, with an axis tick every 2 hours
+const DEFAULT_START_MIN = 7 * 60;
+const DEFAULT_END_MIN = 18 * 60;
+const TICK_EVERY_MIN = 2 * 60;
+
 const KIND_LABEL: Record<StatusKind, string> = {
   open: "Open",
   hold: "On hold",
@@ -32,6 +37,38 @@ interface Run {
   end: number;
 }
 
+// One line on how much of the planned window so far was actually open
+function summaryText({
+  runs,
+  open,
+  close,
+  plannedOpen,
+  nowMin,
+}: {
+  runs: Run[];
+  open: number | null;
+  close: number | null;
+  plannedOpen: string | null;
+  nowMin: number;
+}) {
+  if (open === null || close === null) return "No planned hours today.";
+
+  const plannedSoFar = Math.max(0, Math.min(nowMin, close) - open);
+  if (plannedSoFar === 0) return `Planned to open at ${plannedOpen}.`;
+  if (runs.length === 0) return "No checks recorded today.";
+
+  let openInPlanned = 0;
+  for (const r of runs) {
+    if (r.kind !== "open") continue;
+    openInPlanned += Math.max(
+      0,
+      Math.min(r.end, close, nowMin) - Math.max(r.start, open),
+    );
+  }
+  const soFar = nowMin < close ? " so far" : "";
+  return `Open ${fmtDuration(openInPlanned)} of ${fmtDuration(plannedSoFar)} planned${soFar}.`;
+}
+
 export default function TodayTimeline({
   polls,
   plannedOpen,
@@ -47,9 +84,9 @@ export default function TodayTimeline({
   const close = plannedClose ? clockToMinutes(plannedClose) : null;
   const nowMin = tahoeMinutes(now);
 
-  // Window: 7 AM–6 PM, widened to fit the planned hours if needed
-  const start = Math.min(7 * 60, open ?? Infinity);
-  const end = Math.max(18 * 60, close ?? -Infinity);
+  // Widen the default window to fit the planned hours if needed
+  const start = Math.min(DEFAULT_START_MIN, open ?? Infinity);
+  const end = Math.max(DEFAULT_END_MIN, close ?? -Infinity);
   const span = end - start;
   const pos = (min: number) =>
     `${((Math.min(Math.max(min, start), end) - start) / span) * 100}%`;
@@ -79,35 +116,16 @@ export default function TodayTimeline({
       });
   });
 
-  // Summary: how much of the planned window so far was actually open
-  let plannedSoFar = 0;
-  let openInPlanned = 0;
-  if (open !== null && close !== null) {
-    plannedSoFar = Math.max(0, Math.min(nowMin, close) - open);
-    for (const r of runs) {
-      if (r.kind !== "open") continue;
-      openInPlanned += Math.max(
-        0,
-        Math.min(r.end, close, nowMin) - Math.max(r.start, open),
-      );
-    }
-  }
-
   const ticks: number[] = [];
-  for (let m = Math.ceil(start / 120) * 120; m <= end; m += 120) ticks.push(m);
+  const firstTick = Math.ceil(start / TICK_EVERY_MIN) * TICK_EVERY_MIN;
+  for (let m = firstTick; m <= end; m += TICK_EVERY_MIN) ticks.push(m);
 
   const kindsShown = Array.from(new Set(runs.map((r) => r.kind)));
 
   return (
     <div>
       <p className={styles.timelineSummary}>
-        {open === null || close === null
-          ? "No planned hours today."
-          : plannedSoFar === 0
-            ? `Planned to open at ${plannedOpen}.`
-            : runs.length === 0
-              ? "No checks recorded today."
-              : `Open ${fmtDuration(openInPlanned)} of ${fmtDuration(plannedSoFar)} planned${close !== null && nowMin < close ? " so far" : ""}.`}
+        {summaryText({ runs, open, close, plannedOpen, nowMin })}
       </p>
 
       <div className={styles.timeline}>
