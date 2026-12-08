@@ -1,13 +1,23 @@
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-rgb: 255, 255, 255;
-}
+  /* Palisades Tahoe-style palette */
+  --brand-indigo: #271a57;
+  --brand-orange: #ff5e00;
+  --bar: #262626;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-rgb: 0, 0, 0;
-  }
+  --status-open: #1e9e4a;
+  --status-hold: #e2a400;
+  --status-closed: #e0201b;
+  --status-scheduled: #9a9a9a;
+
+  color-scheme: light;
+  --bg: #f4f4f4;
+  --panel: #ffffff;
+  --surface-muted: #ececec;
+  --border: #e2e2e2;
+  --text: #222222;
+  --text-muted: #666666;
+  --chart-bar: #271a57;
+  --chart-grid: #e2e2e2;
 }
 
 * {
@@ -18,20 +28,43 @@ html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-rgb));
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
   color: inherit;
-  text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* ---------- Tooltips (hover + keyboard focus) ---------- */
+[data-tip] {
+  position: relative;
+  outline: none;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  white-space: nowrap;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: var(--bar);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }

@@ -77,8 +77,6 @@ export async function getStatus() {
   const area = data.MountainAreas.find(
     (mountainArea: MountainArea) => mountainArea.Id === MOUNTAIN_AREA_ID,
   );
-  console.log("area", area);
-
   if (!area) throw new Error("mountain area not found");
 
   const baseToBaseStatus = area.Lifts.find(
@@ -86,4 +84,22 @@ export async function getStatus() {
   );
 
   return baseToBaseStatus;
+}
+
+export type CurrentStatusResult =
+  { ok: true; lift: LiftStatus } | { ok: false; error: string };
+
+// Never throws, so the page can still render history when the feed is down
+export async function getStatusSafe(): Promise<CurrentStatusResult> {
+  try {
+    const lift = await getStatus();
+    if (!lift) return { ok: false, error: "Base to Base not found in feed" };
+    return { ok: true, lift };
+  } catch (error) {
+    console.error("Failed to get current status", error);
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
 }
